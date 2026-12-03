@@ -9,16 +9,14 @@ app.use(express.json());
 const JWT_SECRET = process.env.JWT_SECRET || "sk_jwt_unab_auth_key_2026";
 const INTERNAL_SECRET = process.env.INTERNAL_GATEWAY_SECRET || "sk_live_unab_gateway_secure_token_2026";
 
-// Middleware de seguridad Service-to-Service
-const verificarSecreto = (req, res, next) => {
+app.use((req, res, next) => {
   if (req.headers['x-gateway-secret'] !== INTERNAL_SECRET) {
     return res.status(403).json({ error: "Acceso denegado: Se requiere credencial interna válida." });
   }
   next();
-};
+});
 
-// Generar Token JWT
-app.post('/auth/token', verificarSecreto, (req, res) => {
+app.post('/auth/token', (req, res) => {
   const { id, correo, rol } = req.body;
   if (!id || !correo) return res.status(400).json({ error: "Datos del usuario requeridos" });
 
@@ -30,8 +28,7 @@ app.post('/auth/token', verificarSecreto, (req, res) => {
   res.json({ token, expiresIn: 7200 });
 });
 
-// Verificar Token JWT
-app.post('/auth/verify', verificarSecreto, (req, res) => {
+app.post('/auth/verify', (req, res) => {
   const { token } = req.body;
   if (!token) return res.status(400).json({ error: "Token no proporcionado" });
 
