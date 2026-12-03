@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Perfil - PASTELERÍA DULCE TENTACIÓN</title>
+  <link rel="shortcut icon" href="img/faviconpasteleria.ico" type="image/x-icon" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --pink-1: #FBB8C5;
+      --pink-2: #F897AA;
+      --pink-3: #F57A92;
+      --pink-4: #F1607D;
+      --pink-5: #EC4868;
+      --yellow-1: #FFE2BA;
+      --yellow-2: #FFD59B;
+      --yellow-3: #FFC97F;
+      --yellow-4: #FFBE66;
+      --yellow-5: #FEB44E;
+      --purple-1: #D4B1ED;
+      --purple-2: #BD8DDE;
+      --purple-3: #A76DCE;
+      --purple-4: #9152BC;
+      --purple-5: #7D3BAA;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #FFF9FA;
+      color: #333333;
+    }
+
+    .brand-title {
+      font-family: 'Pacifico', cursive;
+      color: var(--pink-5);
+      font-size: 1.8rem;
+      line-height: 1.1;
+    }
+
+    .brand-subtitle {
+      font-size: 0.82rem;
+      color: var(--purple-5);
+      font-weight: 600;
+    }
+
+    .header-border {
+      border-bottom: 3px solid var(--purple-1);
+    }
+
+    .nav-btn {
+      background-color: var(--yellow-1);
+      color: var(--purple-5) !important;
+      border: 2px solid var(--yellow-4);
+      border-radius: 12px;
+      font-weight: 700;
+      padding: 6px 16px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--yellow-3);
+      color: var(--purple-5);
+      transform: translateY(-2px);
+    }
+
+    .top-icon-btn {
+      border: 2px solid var(--purple-3);
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: var(--purple-5);
+      background-color: #FFFFFF;
+      position: relative;
+      text-decoration: none;
+      transition: background-color 0.2s;
+    }
+
+    .top-icon-btn:hover, .top-icon-btn.active {
+      background-color: var(--pink-1);
+      color: var(--purple-5);
+    }
+
+    .badge-notification {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background-color: var(--pink-5);
+      color: white;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      font-weight: bold;
+    }
+
+    .page-title {
+      font-family: 'Pacifico', cursive;
+      color: var(--purple-5);
+      font-size: 2.2rem;
+    }
+
+    .user-card {
+      border: 3px solid var(--purple-2);
+      border-radius: 20px;
+      background-color: white;
+      padding: 2rem;
+      box-shadow: 0 8px 20px rgba(125, 59, 170, 0.08);
+    }
+
+    .avatar-circle {
+      width: 100px;
+      height: 100px;
+      background-color: var(--pink-1);
+      color: var(--purple-5);
+      border: 3px solid var(--purple-3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      margin: 0 auto 1rem;
+    }
+
+    .nav-pills .nav-link {
+      color: var(--purple-5);
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid var(--purple-2);
+      margin-bottom: 8px;
+      transition: all 0.2s;
+    }
+
+    .nav-pills .nav-link.active {
+      background-color: var(--purple-4);
+      color: white;
+      border-color: var(--purple-5);
+    }
+
+    .nav-pills .nav-link:hover:not(.active) {
+      background-color: var(--yellow-1);
+    }
+
+    .btn-save {
+      background-color: var(--pink-4);
+      color: white;
+      font-weight: 700;
+      border-radius: 10px;
+      border: none;
+      padding: 10px 24px;
+      transition: all 0.2s;
+    }
+
+    .btn-save:hover {
+      background-color: var(--pink-5);
+      color: white;
+    }
+
+    .status-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+
+    .status-entregado {
+      background-color: #d1e7dd;
+      color: #0f5132;
+    }
+
+    .status-proceso {
+      background-color: #fff3cd;
+      color: #664d03;
+    }
+
+    footer {
+      background-color: var(--purple-5);
+      color: white;
+      border-top: 5px solid var(--yellow-4);
+      margin-top: 3rem;
+      padding: 2rem 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="bg-white header-border sticky-top py-2">
+    <div class="container-fluid px-4">
+      <div class="row align-items-center gy-2">
+        <div class="col-lg-4 col-md-5 col-12">
+          <a href="Inicio.html" class="text-decoration-none">
+            <h1 class="brand-title mb-0">Pastelería Dulce Tentación</h1>
+            <span class="brand-subtitle">TORTAS PERSONALIZADAS Y PASTELES</span>
+          </a>
+        </div>
+        <div class="col-lg-8 col-md-7 col-12">
+          <div class="d-flex flex-wrap align-items-center justify-content-md-end justify-content-between gap-2">
+            <a href="Inicio.html" class="btn nav-btn">Inicio</a>
+            <a href="productos.html" class="btn nav-btn">Productos</a>
+            <a href="Nosotros.html" class="btn nav-btn">Nosotros</a>
+
+            <div class="d-flex align-items-center gap-2 ms-lg-2">
+              <a href="Usuario.html" class="top-icon-btn active d-flex align-items-center gap-1" title="Perfil/Cuenta">
+                <i class="fas fa-user"></i>
+                <span id="header-user-name" class="small fw-bold d-none"></span>
+              </a>
+              <button type="button" class="btn btn-outline-danger btn-sm fw-bold rounded-3" onclick="cerrarSesion()" title="Cerrar Sesión">
+                <i class="fas fa-sign-out-alt"></i> Salir
+              </button>
+              <a class="top-icon-btn" title="Whatsapp / Chat" style="cursor: pointer;" onclick="alert('¡Nuestro número de WhatsApp es +56 9 1234 5678!');">
+                <i class="fab fa-whatsapp"></i>
+              </a>
+              <a href="carrito.html" class="top-icon-btn" title="Carrito">
+                <i class="fas fa-shopping-basket"></i>
+                <span class="badge-notification" id="badge-carrito">0</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container my-5">
+    <div class="user-card">
+      <div class="row g-4">
+        <div class="col-lg-3 text-center border-end-lg pe-lg-4">
+          <div class="avatar-circle">
+            <i class="fas fa-user"></i>
+          </div>
+          <h4 class="fw-bold mb-1" id="nombreUsuario" style="color: var(--purple-5);">Usuario</h4>
+          <p class="small text-muted mb-3" id="rolUsuario">CLIENTE</p>
+
+          <div class="nav flex-column nav-pills text-start" id="v-pills-tab" role="tablist">
+            <a id="btn-panel-admin" href="admin.html" class="nav-link fw-bold text-center mb-3 d-none" style="background-color: var(--yellow-3); color: var(--purple-5); border: 2px solid var(--purple-4);">
+              <i class="fas fa-tools me-2"></i>Panel Administrador
+            </a>
+            <button class="nav-link active" id="tab-perfil" data-bs-toggle="pill" data-bs-target="#content-perfil" type="button" role="tab">
+              <i class="fas fa-id-card me-2"></i>Mis Datos
+            </button>
+            <button class="nav-link" id="tab-pedidos" data-bs-toggle="pill" data-bs-target="#content-pedidos" type="button" role="tab" onclick="cargarPedidosUsuario()">
+              <i class="fas fa-box me-2"></i>Mis Pedidos
+            </button>
+            <button class="nav-link" id="tab-direcciones" data-bs-toggle="pill" data-bs-target="#content-direcciones" type="button" role="tab">
+              <i class="fas fa-map-marker-alt me-2"></i>Direcciones
+            </button>
+            <button type="button" class="nav-link text-danger mt-3" onclick="cerrarSesion()">
+              <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+            </button>
+          </div>
+        </div>
+
+        <div class="col-lg-9 ps-lg-4">
+          <div class="tab-content" id="v-pills-tabContent">
+            <!-- Datos Personales -->
+            <div class="tab-pane fade show active" id="content-perfil" role="tabpanel">
+              <h3 class="page-title mb-4">Información Personal</h3>
+              <form id="form-perfil" onsubmit="actualizarDatos(event)">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="nombre" class="form-label fw-bold">Nombre:</label>
+                    <input type="text" class="form-control border-2" id="nombre" required style="border-color: var(--purple-2);">
+                  </div>
+                  <div class="col-md-6">
+                    <label for="apellido" class="form-label fw-bold">Apellido:</label>
+                    <input type="text" class="form-control border-2" id="apellido" style="border-color: var(--purple-2);">
+                  </div>
+                  <div class="col-md-6">
+                    <label for="correo" class="form-label fw-bold">Correo Electrónico:</label>
+                    <input type="email" class="form-control border-2" id="correo" required readonly style="border-color: var(--purple-2); background-color: #f8f9fa;">
+                  </div>
+                  <div class="col-md-6">
+                    <label for="telefono" class="form-label fw-bold">Teléfono de Contacto:</label>
+                    <input type="tel" class="form-control border-2" id="telefono" style="border-color: var(--purple-2);">
+                  </div>
+                </div>
+
+                <hr class="my-4" style="border-color: var(--purple-2);">
+
+                <div class="text-end">
+                  <button type="submit" class="btn btn-save">
+                    <i class="fas fa-save me-2"></i>Guardar Cambios
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Pedidos Reales desde MongoDB vía Gateway + Agregación GraphQL -->
+            <div class="tab-pane fade" id="content-pedidos" role="tabpanel">
+              <h3 class="page-title mb-3">Historial de Pedidos</h3>
+
+              <div id="resumen-graphql" class="alert alert-light border-2 mb-3 small" style="border-color: var(--purple-2);">
+                <i class="fas fa-project-diagram me-1 text-primary"></i>
+                <span id="texto-graphql">Sincronizando resumen agregado vía GraphQL Gateway...</span>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead style="background-color: var(--yellow-1); color: var(--purple-5);">
+                    <tr>
+                      <th># Pedido</th>
+                      <th>Fecha</th>
+                      <th>Productos</th>
+                      <th>Total</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabla-pedidos-body">
+                    <tr>
+                      <td colspan="5" class="text-center text-muted">Cargando historial desde MongoDB...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Direcciones -->
+            <div class="tab-pane fade" id="content-direcciones" role="tabpanel">
+              <h3 class="page-title mb-4">Mis Direcciones de Envío</h3>
+              <div id="contenedor-direcciones"></div>
+              <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-toggle="modal" data-bs-target="#modalNuevaDireccion">
+                <i class="fas fa-plus me-2"></i>Agregar Nueva Dirección
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Nueva Dirección -->
+  <div class="modal fade" id="modalNuevaDireccion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-3" style="border-color: var(--purple-2); border-radius: 18px;">
+        <div class="modal-header text-white" style="background-color: var(--purple-4); border-top-left-radius: 15px; border-top-right-radius: 15px;">
+          <h5 class="modal-title fw-bold"><i class="fas fa-map-marker-alt me-2"></i>Nueva Dirección</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="formNuevaDireccion" onsubmit="guardarNuevaDireccion(event)">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label for="tituloDireccion" class="form-label fw-bold">Nombre/Etiqueta:</label>
+              <input type="text" class="form-control border-2" id="tituloDireccion" placeholder="Ej: Trabajo, Casa" required style="border-color: var(--purple-2);">
+            </div>
+            <div class="mb-3">
+              <label for="detalleDireccion" class="form-label fw-bold">Dirección Completa:</label>
+              <input type="text" class="form-control border-2" id="detalleDireccion" placeholder="Ej: Av. Providencia #1234" required style="border-color: var(--purple-2);">
+            </div>
+          </div>
+          <div class="modal-footer justify-content-between" style="border-top: 1px solid var(--purple-1);">
+            <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-save"><i class="fas fa-save me-1"></i> Guardar Dirección</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="row gy-3 align-items-center">
+        <div class="col-md-4 col-12 text-center text-md-start">
+          <span class="fw-bold">Copyright 2026</span>
+          <p class="small text-white-50 mb-0">Pastelería Dulce Tentación S.A.</p>
+        </div>
+        <div class="col-md-4 col-12 text-center">
+          <div><strong>Teléfono:</strong> +56 9 1234 5678</div>
+          <div><strong>Local:</strong> Av. Avenida #123</div>
+        </div>
+        <div class="col-md-4 col-12 text-center text-md-end">
+          <div class="d-inline-block text-start p-2 rounded" style="background-color: rgba(255,255,255,0.1); border: 1px solid var(--purple-2);">
+            <div class="small"><strong>Horario de Atención:</strong></div>
+            <div class="small">Lun - Sáb: 09:00 - 20:00 hrs</div>
+            <div class="small">Dom: 10:00 - 15:00 hrs</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const API_GATEWAY_URL = 'http://localhost:8090/api/v1';
+
+    function obtenerSesionActiva() {
+      const token = localStorage.getItem('jwtToken');
+      const usuario = JSON.parse(localStorage.getItem('usuarioActivo') || 'null');
+      if (!token || !usuario || !usuario.id) {
+        window.location.href = 'login.html';
+        return null;
+      }
+      return {
+        token,
+        usuario,
+        claveCarrito: `carritoPasteleria_${usuario.id}`
+      };
+    }
+
+    function renderizarDirecciones(direcciones) {
+      const contenedor = document.getElementById('contenedor-direcciones');
+      contenedor.innerHTML = '';
+      if (!direcciones || direcciones.length === 0) {
+        contenedor.innerHTML = '<p class="text-muted">No tienes direcciones guardadas.</p>';
+        return;
+      }
+      direcciones.forEach(dir => {
+        const card = document.createElement('div');
+        card.className = 'card p-3 mb-3 border-2';
+        card.style.borderColor = 'var(--purple-2)';
+        card.style.borderRadius = '12px';
+        card.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="fw-bold mb-1" style="color: var(--purple-5);">
+                <i class="fas fa-home me-2"></i>${dir.titulo}
+              </h5>
+              <p class="text-muted mb-0">${dir.detalle}</p>
+            </div>
+            ${dir.esPrincipal ? '<span class="badge bg-secondary">Principal</span>' : ''}
+          </div>
+        `;
+        contenedor.appendChild(card);
+      });
+    }
+
+    async function actualizarDatos(event) {
+      event.preventDefault();
+      const sesion = obtenerSesionActiva();
+      if (!sesion) return;
+
+      const nombre = document.getElementById('nombre').value.trim();
+      const apellido = document.getElementById('apellido').value.trim();
+      const telefono = document.getElementById('telefono').value.trim();
+
+      try {
+        const res = await fetch(`${API_GATEWAY_URL}/clients/${sesion.usuario.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${sesion.token}`
+          },
+          body: JSON.stringify({ nombre, apellido, telefono })
+        });
+
+        const actualizado = await res.json();
+        if (!res.ok) throw new Error(actualizado.error || 'No se pudo actualizar');
+
+        sesion.usuario.nombre = actualizado.nombre;
+        sesion.usuario.apellido = actualizado.apellido;
+        sesion.usuario.telefono = actualizado.telefono;
+        localStorage.setItem('usuarioActivo', JSON.stringify(sesion.usuario));
+
+        document.getElementById('nombreUsuario').innerText = `${actualizado.nombre} ${actualizado.apellido || ''}`;
+        document.getElementById('header-user-name').innerText = actualizado.nombre;
+        alert('Los datos fueron actualizados correctamente.');
+      } catch (error) {
+        alert('Error actualizando perfil: ' + error.message);
+      }
+    }
+
+    async function guardarNuevaDireccion(event) {
+      event.preventDefault();
+      const sesion = obtenerSesionActiva();
+      if (!sesion) return;
+
+      const titulo = document.getElementById('tituloDireccion').value.trim();
+      const detalle = document.getElementById('detalleDireccion').value.trim();
+      const direcciones = sesion.usuario.direcciones || [];
+      direcciones.push({ titulo, detalle, esPrincipal: direcciones.length === 0 });
+
+      try {
+        const res = await fetch(`${API_GATEWAY_URL}/clients/${sesion.usuario.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${sesion.token}`
+          },
+          body: JSON.stringify({ direcciones })
+        });
+
+        const actualizado = await res.json();
+        if (!res.ok) throw new Error(actualizado.error || 'Error guardando dirección');
+
+        sesion.usuario.direcciones = actualizado.direcciones;
+        localStorage.setItem('usuarioActivo', JSON.stringify(sesion.usuario));
+        renderizarDirecciones(actualizado.direcciones);
+
+        document.getElementById('formNuevaDireccion').reset();
+        const modal = bootstrap.Modal.getInstance(document.getElementById('modalNuevaDireccion'));
+        if (modal) modal.hide();
+        alert('Dirección agregada en MongoDB.');
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    }
+
+    async function cargarPedidosUsuario() {
+      const sesion = obtenerSesionActiva();
+      if (!sesion) return;
+      const tbody = document.getElementById('tabla-pedidos-body');
+      const textoGql = document.getElementById('texto-graphql');
+
+      try {
+        const res = await fetch(`${API_GATEWAY_URL}/orders?clienteEmail=${encodeURIComponent(sesion.usuario.correo)}`, {
+          headers: {
+            'Authorization': `Bearer ${sesion.token}`
+          }
+        });
+        const pedidos = await res.json();
+        if (!res.ok) throw new Error(pedidos.error || 'Error cargando pedidos');
+
+        // Consulta agregada real vía GraphQL Gateway
+        try {
+          const gqlRes = await fetch(`${API_GATEWAY_URL}/graphql`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${sesion.token}`
+            },
+            body: JSON.stringify({
+              query: `{ obtenerProductos { _id nombre stock } obtenerOrdenes { _id clienteEmail total estado } }`
+            })
+          });
+          const gqlData = await gqlRes.json();
+          if (gqlData.data && gqlData.data.obtenerOrdenes) {
+            const misOrdenesGql = gqlData.data.obtenerOrdenes.filter(o => o.clienteEmail === sesion.usuario.correo);
+            const totalHistorico = misOrdenesGql.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+            const totalProductosCatalogo = (gqlData.data.obtenerProductos || []).length;
+            textoGql.innerHTML = `<strong>Resumen Agregado:</strong> ${misOrdenesGql.length} pedidos verificados | Total histórico: <strong>$${totalHistorico.toLocaleString('es-CL')}</strong> | Catálogo activo: ${totalProductosCatalogo} variedades.`;
+          } else {
+            textoGql.innerText = 'Resumen no disponible temporalmente (degradación controlada).';
+          }
+        } catch (gqlErr) {
+          textoGql.innerText = 'Resumen no disponible temporalmente (servicio GraphQL apagado).';
+        }
+
+        if (pedidos.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Aún no tienes pedidos registrados.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = pedidos.map(p => {
+          const fecha = new Date(p.fecha || p.createdAt).toLocaleDateString('es-CL');
+          const resumenProductos = (p.productos || []).map(item => `${item.nombre} (x${item.cantidad})`).join(', ');
+          const claseEstado = p.estado === 'PAGADO' || p.estado === 'Entregado' ? 'status-entregado' : 'status-proceso';
+          return `
+            <tr>
+              <td class="fw-bold">#${String(p._id).slice(-6)}</td>
+              <td>${fecha}</td>
+              <td>${resumenProductos}</td>
+              <td class="fw-bold text-danger">$${Number(p.total).toLocaleString('es-CL')}</td>
+              <td>
+                <span class="status-badge ${claseEstado}">
+                  <i class="fas fa-check-circle me-1"></i>${p.estado}
+                </span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">${error.message}</td></tr>`;
+      }
+    }
+
+    function cerrarSesion() {
+      if (!confirm('¿Deseas cerrar sesión?')) return;
+      localStorage.removeItem('jwtToken');
+      localStorage.removeItem('usuarioActivo');
+      window.location.href = 'login.html';
+    }
+
+    window.onload = function() {
+      const sesion = obtenerSesionActiva();
+      if (!sesion) return;
+
+      const u = sesion.usuario;
+      const spanNombre = document.getElementById('header-user-name');
+      spanNombre.innerText = u.nombre;
+      spanNombre.classList.remove('d-none');
+
+      if (u.rol === 'ADMIN') {
+        document.getElementById('btn-panel-admin').classList.remove('d-none');
+      }
+
+      document.getElementById('nombreUsuario').innerText = `${u.nombre} ${u.apellido || ''}`;
+      document.getElementById('rolUsuario').innerText = u.rol || 'CLIENTE';
+      document.getElementById('nombre').value = u.nombre || '';
+      document.getElementById('apellido').value = u.apellido || '';
+      document.getElementById('correo').value = u.correo || '';
+      document.getElementById('telefono').value = u.telefono || '';
+
+      renderizarDirecciones(u.direcciones || []);
+      cargarPedidosUsuario();
+
+      const carrito = JSON.parse(localStorage.getItem(sesion.claveCarrito)) || [];
+      const totalItems = carrito.reduce((acc, item) => acc + (item.cantidad || 1), 0);
+      document.getElementById('badge-carrito').innerText = totalItems;
+    };
+  </script>
+</body>
+</html>

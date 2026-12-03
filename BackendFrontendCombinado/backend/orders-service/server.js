@@ -1,0 +1,156 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const Pedido = require('./models/pedidos');
+const { reservarStockGrpc } = require('./grpcClient');
+const { cargarSecretosDesdeVault } = require('../vaultLoader');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+const PORT = 8003;
+const MONGO_URI = 'mongodb://localhost:27017/bdunab2';
+let GATEWAY_SECRET_KEY = '';
+
+const verifyGatewayOrigin = (req, res, next) => {
+  const corrId = req.headers['x-correlation-id'] || 'SIN-CORR';
+  res.setHeader('x-correlation-id', corrId);
+  const secret = req.headers['x-gateway-secret'];
+  if (!secret || secret !== GATEWAY_SECRET_KEY) {
+    console.warn(`[Orders Service] [${corrId}] BLOQUEADO (403): Acceso directo sin token válido de API Gateway.`);
+    return res.status(403).json({ error: '403 Forbidden: Acceso directo denegado. Utilice el API Gateway.' });
+  }
+  next();
+};
+
+app.use(verifyGatewayOrigin);
+
+app.post('/orders', async (req, res) => {
+  const corrId = req.headers['x-correlation-id'] || 'SIN-CORR';
+  res.setHeader('x-correlation-id', corrId);
+  try {
+    console.log(`[Orders Service] [${corrId}] Nueva solicitud de creación de orden recibida.`);
+    const { clienteId, clienteEmail, productos, total, metodoPago, direccionEnvio } = req.body;
+    if (!productos || !Array.isArray(productos) || productos.length === 0) {
+      return res.status(400).json({ error: 'El pedido debe contener al menos un producto.' });
+    }
+
+    const itemsNormalizados = [];
+    for (const item of productos) {
+      const idProd = item.productoId || item._id;
+      const cantidad = Number(item.cantidad) || 1;
+      if (!Number.isFinite(cantidad) || cantidad <= 0) {
+        return res.status(400).json({ error: `Cantidad inválida para producto ${item.nombre || idProd}.` });
+      }
+      if (idProd) {
+        console.log(`[Orders Service] [${corrId}] Invocando gRPC a Inventory Service para reservar stock (ID: ${idProd}, Cant: ${cantidad})...`);
+        const grpcResp = await reservarStockGrpc(idProd, cantidad);
+        if (!grpcResp.disponible) {
+          console.warn(`[Orders Service] [${corrId}] gRPC rechazó reserva: ${grpcResp.mensaje}`);
+          return res.status(409).json({
+            error: `Stock insuficiente para ${item.nombre}: ${grpcResp.mensaje}`
+          });
+        }
+        console.log(`[Orders Service] [${corrId}] gRPC OK: ${grpcResp.mensaje}`);
+      }
+      itemsNormalizados.push({
+        productoId: idProd,
+        nombre: item.nombre,
+        detalle: item.detalle || 'Unidad',
+        precio: Number(item.precio),
+        cantidad
+      });
+    }
+
+    const nuevoPedido = new Pedido({
+      clienteId: clienteId || req.headers['x-user-id'],
+      clienteEmail: clienteEmail || req.headers['x-user-email'],
+      productos: itemsNormalizados,
+      total: Number(total),
+      metodoPago: metodoPago || 'tarjeta',
+      direccionEnvio,
+      estado: 'Recibido'
+    });
+
+    const pedidoGuardado = await nuevoPedido.save();
+    console.log(`[Orders Service] [${corrId}] Orden persistida en MongoDB (ID: ${pedidoGuardado._id})`);
+    res.status(201).json(pedidoGuardado);
+  } catch (error) {
+    console.error(`[Orders Service] [${corrId}] Error al crear pedido: ${error.message}`);
+    res.status(error.name === 'ValidationError' ? 400 : 500).json({ error: error.message });
+  }
+});
+
+app.get('/orders', async (req, res) => {
+  const corrId = req.headers['x-correlation-id'] || 'SIN-CORR';
+  res.setHeader('x-correlation-id', corrId);
+  try {
+    const userEmail = req.headers['x-user-email'];
+    const userRole = req.headers['x-user-role'];
+
+    if (userRole && userRole !== 'ADMIN') {
+      if (!req.query.clienteEmail || req.query.clienteEmail !== userEmail) {
+        console.warn(`[Orders Service] [${corrId}] BLOQUEADO (403): ${userEmail} intentó consultar pedidos de ${req.query.clienteEmail || 'TODOS'}`);
+        return res.status(403).json({ error: '403 Forbidden: No puedes consultar pedidos de otro usuario.' });
+      }
+    }
+
+    const filtro = req.query.clienteEmail ? { clienteEmail: req.query.clienteEmail } : {};
+    console.log(`[Orders Service] [${corrId}] Consultando pedidos con filtro: ${JSON.stringify(filtro)}`);
+    const pedidos = await Pedido.find(filtro).sort({ createdAt: -1 });
+    res.json(pedidos);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/orders/:id', async (req, res) => {
+  const corrId = req.headers['x-correlation-id'] || 'SIN-CORR';
+  res.setHeader('x-correlation-id', corrId);
+  try {
+    const pedido = await Pedido.findById(req.params.id);
+    if (!pedido) return res.status(404).json({ error: 'Pedido no encontrado' });
+
+    const userEmail = req.headers['x-user-email'];
+    const userRole = req.headers['x-user-role'];
+    if (userRole && userRole !== 'ADMIN' && pedido.clienteEmail !== userEmail) {
+      console.warn(`[Orders Service] [${corrId}] BLOQUEADO (403): ${userEmail} intentó leer pedido ajeno ${req.params.id}`);
+      return res.status(403).json({ error: '403 Forbidden: No tienes permiso para ver este pedido.' });
+    }
+
+    res.json(pedido);
+  } catch (error) {
+    res.status(400).json({ error: 'ID inválido' });
+  }
+});
+
+app.put('/orders/:id/status', async (req, res) => {
+  const corrId = req.headers['x-correlation-id'] || 'SIN-CORR';
+  res.setHeader('x-correlation-id', corrId);
+  try {
+    const { estado } = req.body;
+    const actualizado = await Pedido.findByIdAndUpdate(
+      req.params.id,
+      { estado },
+      { new: true }
+    );
+    if (!actualizado) return res.status(404).json({ error: 'Pedido no encontrado' });
+    console.log(`[Orders Service] [${corrId}] Pedido ${req.params.id} actualizado a estado: ${estado}`);
+    res.json(actualizado);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+async function startServer() {
+  const secrets = await cargarSecretosDesdeVault();
+  GATEWAY_SECRET_KEY = secrets.internal_gateway_secret;
+  await mongoose.connect(MONGO_URI);
+  console.log('[Orders Service - Persistencia MongoDB] Conectado a bdunab2');
+  app.listen(PORT, () => {
+    console.log(`[Orders Service] Escuchando en http://localhost:${PORT} (Privado)`);
+  });
+}
+
+startServer();
