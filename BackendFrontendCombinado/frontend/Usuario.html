@@ -523,8 +523,10 @@
             })
           });
           const gqlData = await gqlRes.json();
-          if (gqlData.data && gqlData.data.obtenerOrdenes) {
-            const misOrdenesGql = gqlData.data.obtenerOrdenes.filter(o => o.clienteEmail === sesion.usuario.correo);
+          if (gqlData.errors && gqlData.errors.length) {
+            textoGql.innerText = 'Resumen parcial no disponible: uno de los servicios no respondió.';
+          } else if (gqlData.data && gqlData.data.obtenerOrdenes) {
+            const misOrdenesGql = gqlData.data.obtenerOrdenes;
             const totalHistorico = misOrdenesGql.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
             const totalProductosCatalogo = (gqlData.data.obtenerProductos || []).length;
             textoGql.innerHTML = `<strong>Resumen Agregado:</strong> ${misOrdenesGql.length} pedidos verificados | Total histórico: <strong>$${totalHistorico.toLocaleString('es-CL')}</strong> | Catálogo activo: ${totalProductosCatalogo} variedades.`;
