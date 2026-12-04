@@ -17,13 +17,14 @@ const client = new inventoryProto.InventoryService(
   grpc.credentials.createInsecure()
 );
 
-const reservarStockGrpc = (productoId, cantidad) => {
-  return new Promise((resolve, reject) => {
-    client.CheckAndReserveStock({ productoId, cantidad }, (err, response) => {
-      if (err) return reject(err);
-      resolve(response);
-    });
+const reservarStockGrpc = (productoId, cantidad, corrId) => new Promise((resolve, reject) => {
+  const metadata = new grpc.Metadata();
+  metadata.set('x-correlation-id', corrId || 'SIN-CORR');
+  const deadline = new Date(Date.now() + 3000);
+  client.CheckAndReserveStock({ productoId, cantidad }, metadata, { deadline }, (err, response) => {
+    if (err) return reject(err);
+    resolve(response);
   });
-};
+});
 
 module.exports = { reservarStockGrpc };
