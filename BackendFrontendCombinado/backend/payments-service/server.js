@@ -9,6 +9,7 @@ app.use(cors());
 app.use(express.json());
 
 const PedidoRef = mongoose.model('PedidoRef', new mongoose.Schema({
+  clienteEmail: String,
   total: Number,
   estado: String
 }, { collection: 'pedidos' }));
@@ -55,6 +56,14 @@ app.post('/payments/process', async (req, res) => {
     if (!pedidoReal) {
       console.warn(`[Payments Service - Persistencia MongoDB] [${corrId}] Pedido ${pedidoId} no encontrado en BD.`);
       return res.status(404).json({ error: 'El pedido asociado no existe en el sistema.', correlationId: corrId });
+    }
+
+    if (pedidoReal.clienteEmail !== req.headers['x-user-email'] && req.headers['x-user-role'] !== 'ADMIN') {
+      return res.status(403).json({ error: '403 Forbidden: El pedido no te pertenece.', correlationId: corrId });
+    }
+
+    if (pedidoReal.estado === 'PAGADO') {
+      return res.status(409).json({ error: '409 Conflict: El pedido ya fue pagado.', correlationId: corrId });
     }
 
     if (Number(monto) !== Number(pedidoReal.total)) {
