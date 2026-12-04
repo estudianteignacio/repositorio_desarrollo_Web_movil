@@ -9,7 +9,7 @@ try {
     cargarSecretosDesdeVault = vaultModule.cargarSecretosDesdeVault;
   }
 } catch (err) {
-  console.warn(`[API Gateway] No se pudo importar ../vaultLoader (${err.message}). Se usará entorno/respaldo.`);
+  console.warn(`[API Gateway] No se pudo importar ../vaultLoader (${err.message}). Se usará entorno/Vault.`);
 }
 
 const app = express();
@@ -88,14 +88,6 @@ const verifyTokenWithAuthService = async (authHeader, corrId) => {
       },
       body: JSON.stringify({ token })
     });
-
-    if (resp.status === 404) {
-      const fallbackUser = extractUserFromClaims({}, payload);
-      if (!fallbackUser.email && !fallbackUser.id) {
-        return { valid: false, status: 401, error: '401 Unauthorized: Token inválido.' };
-      }
-      return { valid: true, user: fallbackUser };
-    }
 
     if (!resp.ok) {
       return { valid: false, status: 401, error: '401 Unauthorized: Token rechazado por Auth Service.' };
@@ -453,12 +445,8 @@ async function startGateway() {
   }
 
   if (!GATEWAY_SECRET_KEY) {
-    if (process.env.NODE_ENV === 'production') {
-      console.error('[API Gateway] ERROR: internal_gateway_secret no disponible en producción.');
-      process.exit(1);
-    }
-    GATEWAY_SECRET_KEY = 'dev-gateway-secret-local';
-    console.warn('[API Gateway] Usando clave de respaldo local para desarrollo.');
+    console.error('[API Gateway] ERROR: internal_gateway_secret no disponible.');
+    process.exit(1);
   }
 
   app.listen(PORT, () => {
