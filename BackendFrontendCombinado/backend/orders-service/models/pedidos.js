@@ -15,7 +15,7 @@ const pedidoSchema = new mongoose.Schema({
     total: { type: Number, required: true },
     metodoPago: { type: String, enum: ['tarjeta', 'transferencia', 'efectivo'], required: true },
     direccionEnvio: { type: String, required: true },
-    estado: { type: String, enum: ['Recibido', 'En Proceso', 'Repartiendo', 'Entregado'], default: 'En Proceso' },
+    estado: { type: String, enum: ['Recibido', 'En Proceso', 'PAGADO', 'Repartiendo', 'Entregado'], default: 'En Proceso' },
     fecha: { type: Date, default: Date.now }
 }, { timestamps: true });
 
