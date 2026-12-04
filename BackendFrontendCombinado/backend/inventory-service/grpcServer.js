@@ -14,6 +14,8 @@ const packageDefinition = protoLoader.loadSync(PROTO_PATH, {
 const inventoryProto = grpc.loadPackageDefinition(packageDefinition).inventory;
 
 const getStock = async (call, callback) => {
+  const corrId = call.metadata.get('x-correlation-id')[0] || 'SIN-CORR';
+  console.log(`[Inventory gRPC] [${corrId}] GetStock solicitado para productoId=${call.request.productoId}`);
   try {
     const prod = await Producto.findById(call.request.productoId);
     if (!prod) {
@@ -30,6 +32,8 @@ const getStock = async (call, callback) => {
 };
 
 const checkAndReserveStock = async (call, callback) => {
+  const corrId = call.metadata.get('x-correlation-id')[0] || 'SIN-CORR';
+  console.log(`[Inventory gRPC] [${corrId}] CheckAndReserveStock solicitado para productoId=${call.request.productoId}, cantidad=${call.request.cantidad}`);
   try {
     const { productoId, cantidad } = call.request;
     const prod = await Producto.findOneAndUpdate(

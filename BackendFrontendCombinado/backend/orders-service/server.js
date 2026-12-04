@@ -45,7 +45,7 @@ app.post('/orders', async (req, res) => {
       }
       if (idProd) {
         console.log(`[Orders Service] [${corrId}] Invocando gRPC a Inventory Service para reservar stock (ID: ${idProd}, Cant: ${cantidad})...`);
-        const grpcResp = await reservarStockGrpc(idProd, cantidad);
+        const grpcResp = await reservarStockGrpc(idProd, cantidad, corrId);
         if (!grpcResp.disponible) {
           console.warn(`[Orders Service] [${corrId}] gRPC rechazó reserva: ${grpcResp.mensaje}`);
           return res.status(409).json({
@@ -78,6 +78,9 @@ app.post('/orders', async (req, res) => {
     res.status(201).json(pedidoGuardado);
   } catch (error) {
     console.error(`[Orders Service] [${corrId}] Error al crear pedido: ${error.message}`);
+    if (error && (error.code === 4 || error.code === 14)) {
+      return res.status(503).json({ error: 'Inventario no disponible, intenta nuevamente', correlationId: corrId });
+    }
     res.status(error.name === 'ValidationError' ? 400 : 500).json({ error: error.message });
   }
 });
