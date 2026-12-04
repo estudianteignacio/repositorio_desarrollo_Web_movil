@@ -380,6 +380,7 @@
     </div>
   </footer>
 
+  <script src="js/api.js"></script>
   <script>
     const API_GATEWAY_URL = 'http://localhost:8090/api/v1';
 
@@ -434,7 +435,7 @@
       const telefono = document.getElementById('telefono').value.trim();
 
       try {
-        const res = await fetch(`${API_GATEWAY_URL}/clients/${sesion.usuario.id}`, {
+        const res = await apiFetch(`${API_GATEWAY_URL}/clients/${sesion.usuario.id}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -470,7 +471,7 @@
       direcciones.push({ titulo, detalle, esPrincipal: direcciones.length === 0 });
 
       try {
-        const res = await fetch(`${API_GATEWAY_URL}/clients/${sesion.usuario.id}`, {
+        const res = await apiFetch(`${API_GATEWAY_URL}/clients/${sesion.usuario.id}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -502,7 +503,7 @@
       const textoGql = document.getElementById('texto-graphql');
 
       try {
-        const res = await fetch(`${API_GATEWAY_URL}/orders?clienteEmail=${encodeURIComponent(sesion.usuario.correo)}`, {
+        const res = await apiFetch(`${API_GATEWAY_URL}/orders?clienteEmail=${encodeURIComponent(sesion.usuario.correo)}`, {
           headers: {
             'Authorization': `Bearer ${sesion.token}`
           }
@@ -512,7 +513,7 @@
 
         // Consulta agregada real vía GraphQL Gateway
         try {
-          const gqlRes = await fetch(`${API_GATEWAY_URL}/graphql`, {
+          const gqlRes = await apiFetch(`${API_GATEWAY_URL}/graphql`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

@@ -261,6 +261,7 @@
     </div>
   </footer>
 
+  <script src="js/api.js"></script>
   <script>
     const API_GATEWAY_URL = 'http://localhost:8090/api/v1';
     let productosCarrito = [];
@@ -407,7 +408,7 @@
       try {
         let pedidoPendienteId = sessionStorage.getItem('pedidoPendiente');
         if (!pedidoPendienteId) {
-          const orderRes = await fetch(`${API_GATEWAY_URL}/orders`, {
+          const orderRes = await apiFetch(`${API_GATEWAY_URL}/orders`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -438,7 +439,7 @@
           efectivo: 'Efectivo'
         };
 
-        const paymentRes = await fetch(`${API_GATEWAY_URL}/payments/process`, {
+        const paymentRes = await apiFetch(`${API_GATEWAY_URL}/payments/process`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
