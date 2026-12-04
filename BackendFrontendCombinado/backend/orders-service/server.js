@@ -13,6 +13,11 @@ const PORT = 8003;
 const MONGO_URI = 'mongodb://localhost:27017/bdunab2';
 let GATEWAY_SECRET_KEY = '';
 
+const ProductoRef = mongoose.model('ProductoRef', new mongoose.Schema({
+  nombre: String,
+  precio: Number
+}, { collection: 'productos' }));
+
 const verifyGatewayOrigin = (req, res, next) => {
   const corrId = req.headers['x-correlation-id'] || 'SIN-CORR';
   res.setHeader('x-correlation-id', corrId);
@@ -31,7 +36,7 @@ app.post('/orders', async (req, res) => {
   res.setHeader('x-correlation-id', corrId);
   try {
     console.log(`[Orders Service] [${corrId}] Nueva solicitud de creación de orden recibida.`);
-    const { clienteId, clienteEmail, productos, total, metodoPago, direccionEnvio } = req.body;
+    const { productos, metodoPago, direccionEnvio } = req.body;
     if (!productos || !Array.isArray(productos) || productos.length === 0) {
       return res.status(400).json({ error: 'El pedido debe contener al menos un producto.' });
     }
@@ -40,34 +45,44 @@ app.post('/orders', async (req, res) => {
     for (const item of productos) {
       const idProd = item.productoId || item._id;
       const cantidad = Number(item.cantidad) || 1;
+      if (!idProd) {
+        return res.status(400).json({ error: 'Cada ítem del pedido debe incluir un productoId válido.' });
+      }
       if (!Number.isFinite(cantidad) || cantidad <= 0) {
         return res.status(400).json({ error: `Cantidad inválida para producto ${item.nombre || idProd}.` });
       }
-      if (idProd) {
-        console.log(`[Orders Service] [${corrId}] Invocando gRPC a Inventory Service para reservar stock (ID: ${idProd}, Cant: ${cantidad})...`);
-        const grpcResp = await reservarStockGrpc(idProd, cantidad, corrId);
-        if (!grpcResp.disponible) {
-          console.warn(`[Orders Service] [${corrId}] gRPC rechazó reserva: ${grpcResp.mensaje}`);
-          return res.status(409).json({
-            error: `Stock insuficiente para ${item.nombre}: ${grpcResp.mensaje}`
-          });
-        }
-        console.log(`[Orders Service] [${corrId}] gRPC OK: ${grpcResp.mensaje}`);
+
+      console.log(`[Orders Service] [${corrId}] Invocando gRPC a Inventory Service para reservar stock (ID: ${idProd}, Cant: ${cantidad})...`);
+      const grpcResp = await reservarStockGrpc(idProd, cantidad, corrId);
+      if (!grpcResp.disponible) {
+        console.warn(`[Orders Service] [${corrId}] gRPC rechazó reserva: ${grpcResp.mensaje}`);
+        return res.status(409).json({
+          error: `Stock insuficiente para ${item.nombre || idProd}: ${grpcResp.mensaje}`
+        });
       }
+      console.log(`[Orders Service] [${corrId}] gRPC OK: ${grpcResp.mensaje}`);
+
+      const prodReal = await ProductoRef.findById(idProd);
+      if (!prodReal) {
+        return res.status(404).json({ error: `Producto ${idProd} no encontrado en catálogo.` });
+      }
+
       itemsNormalizados.push({
         productoId: idProd,
-        nombre: item.nombre,
+        nombre: prodReal.nombre,
         detalle: item.detalle || 'Unidad',
-        precio: Number(item.precio),
+        precio: prodReal.precio,
         cantidad
       });
     }
 
+    const totalReal = itemsNormalizados.reduce((s, i) => s + i.precio * i.cantidad, 0);
+
     const nuevoPedido = new Pedido({
-      clienteId: clienteId || req.headers['x-user-id'],
-      clienteEmail: clienteEmail || req.headers['x-user-email'],
+      clienteId: req.headers['x-user-id'],
+      clienteEmail: req.headers['x-user-email'],
       productos: itemsNormalizados,
-      total: Number(total),
+      total: totalReal,
       metodoPago: metodoPago || 'tarjeta',
       direccionEnvio,
       estado: 'Recibido'
