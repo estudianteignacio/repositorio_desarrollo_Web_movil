@@ -128,12 +128,17 @@ app.get('/orders/:id', async (req, res) => {
 app.put('/orders/:id/status', async (req, res) => {
   const corrId = req.headers['x-correlation-id'] || 'SIN-CORR';
   res.setHeader('x-correlation-id', corrId);
+
+  if (req.headers['x-user-role'] !== 'ADMIN') {
+    return res.status(403).json({ error: '403 Forbidden: Solo ADMIN puede cambiar el estado.' });
+  }
+
   try {
     const { estado } = req.body;
     const actualizado = await Pedido.findByIdAndUpdate(
       req.params.id,
       { estado },
-      { new: true }
+      { new: true, runValidators: true }
     );
     if (!actualizado) return res.status(404).json({ error: 'Pedido no encontrado' });
     console.log(`[Orders Service] [${corrId}] Pedido ${req.params.id} actualizado a estado: ${estado}`);
