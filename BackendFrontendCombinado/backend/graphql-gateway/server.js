@@ -10,7 +10,7 @@ try {
     cargarSecretosDesdeVault = vaultModule.cargarSecretosDesdeVault;
   }
 } catch (_) {
-  // Se usará variable de entorno o respaldo local
+  // Se usará variable de entorno o Vault
 }
 
 const AUTH_URL = process.env.AUTH_URL || 'http://127.0.0.1:8000';
@@ -20,7 +20,7 @@ const ORDERS_URL = process.env.ORDERS_URL || 'http://127.0.0.1:8003';
 const PAYMENTS_URL = process.env.PAYMENTS_URL || 'http://127.0.0.1:8004';
 const PORT = Number(process.env.GRAPHQL_PORT || 4000);
 
-let INTERNAL_SECRET = process.env.INTERNAL_GATEWAY_SECRET || 'sk_live_unab_gateway_secure_token_2026';
+let INTERNAL_SECRET = process.env.INTERNAL_GATEWAY_SECRET || '';
 
 const getCorrId = (req) => {
   const incoming = req && req.headers ? req.headers['x-correlation-id'] : '';
@@ -152,7 +152,12 @@ async function startServer() {
       INTERNAL_SECRET = secrets.internal_gateway_secret;
     }
   } catch (_) {
-    // Mantiene el secreto configurado por entorno o respaldo
+    // Se evaluará si INTERNAL_SECRET quedó disponible
+  }
+
+  if (!INTERNAL_SECRET) {
+    console.error('[GraphQL Gateway] Error crítico: INTERNAL_GATEWAY_SECRET no está configurado ni en entorno ni en Vault.');
+    process.exit(1);
   }
 
   const app = express();
