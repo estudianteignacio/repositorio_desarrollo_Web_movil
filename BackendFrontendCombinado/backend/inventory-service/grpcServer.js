@@ -32,22 +32,24 @@ const getStock = async (call, callback) => {
 const checkAndReserveStock = async (call, callback) => {
   try {
     const { productoId, cantidad } = call.request;
-    const prod = await Producto.findById(productoId);
+    const prod = await Producto.findOneAndUpdate(
+      { _id: productoId, stock: { $gte: cantidad } },
+      { $inc: { stock: -cantidad } },
+      { new: true }
+    );
     if (!prod) {
-      return callback(null, { disponible: false, mensaje: 'Producto no existe', stockRestante: 0 });
-    }
-    if ((prod.stock || 0) < cantidad) {
+      const actual = await Producto.findById(productoId);
       return callback(null, {
         disponible: false,
-        mensaje: `Stock insuficiente para ${prod.nombre}. Disponible: ${prod.stock}`,
-        stockRestante: prod.stock || 0
+        mensaje: actual
+          ? `Stock insuficiente para ${actual.nombre}. Disponible: ${actual.stock}`
+          : 'Producto no existe',
+        stockRestante: actual ? actual.stock : 0
       });
     }
-    prod.stock -= cantidad;
-    await prod.save();
     callback(null, {
       disponible: true,
-      mensaje: 'Stock reservado correctamente vía gRPC',
+      mensaje: 'Stock reservado vía gRPC',
       stockRestante: prod.stock
     });
   } catch (err) {
