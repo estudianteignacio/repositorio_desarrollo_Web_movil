@@ -111,7 +111,15 @@ const typeDefs = `#graphql
 
 const resolvers = {
   Query: {
-    obtenerClientes: (_, __, context) => fetchServicio(`${CLIENTS_URL}/clients`, context),
+    obtenerClientes: (_, __, context) => {
+      const reqHeaders = (context && context.reqHeaders) || {};
+      if (reqHeaders['x-user-role'] !== 'ADMIN') {
+        throw new GraphQLError('Forbidden', {
+          extensions: { code: 'FORBIDDEN' }
+        });
+      }
+      return fetchServicio(`${CLIENTS_URL}/clients`, context);
+    },
     obtenerProductos: (_, __, context) => fetchServicio(`${INVENTORY_URL}/products`, context),
     obtenerOrdenes: (_, __, context) => {
       const reqHeaders = (context && context.reqHeaders) || {};
