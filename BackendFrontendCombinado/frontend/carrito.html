@@ -405,25 +405,31 @@
       btnPagar.innerText = 'Procesando pedido y pago...';
 
       try {
-        const orderRes = await fetch(`${API_GATEWAY_URL}/orders`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${sesion.token}`
-          },
-          body: JSON.stringify({
-            clienteId: sesion.usuario.id,
-            clienteEmail: sesion.usuario.correo,
-            productos: productosCarrito,
-            total,
-            metodoPago,
-            direccionEnvio
-          })
-        });
+        let pedidoPendienteId = sessionStorage.getItem('pedidoPendiente');
+        if (!pedidoPendienteId) {
+          const orderRes = await fetch(`${API_GATEWAY_URL}/orders`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${sesion.token}`
+            },
+            body: JSON.stringify({
+              clienteId: sesion.usuario.id,
+              clienteEmail: sesion.usuario.correo,
+              productos: productosCarrito,
+              total,
+              metodoPago,
+              direccionEnvio
+            })
+          });
 
-        const orderData = await orderRes.json();
-        if (!orderRes.ok) {
-          throw new Error(orderData.error || 'No se pudo crear la orden.');
+          const orderData = await orderRes.json();
+          if (!orderRes.ok) {
+            throw new Error(orderData.error || 'No se pudo crear la orden.');
+          }
+
+          pedidoPendienteId = orderData._id;
+          sessionStorage.setItem('pedidoPendiente', pedidoPendienteId);
         }
 
         const mapaMetodo = {
@@ -439,7 +445,7 @@
             'Authorization': `Bearer ${sesion.token}`
           },
           body: JSON.stringify({
-            pedidoId: orderData._id,
+            pedidoId: pedidoPendienteId,
             monto: total,
             metodoPago: mapaMetodo[metodoPago] || 'Webpay'
           })
@@ -450,8 +456,9 @@
           throw new Error(paymentData.error || 'Error al procesar el pago.');
         }
 
+        sessionStorage.removeItem('pedidoPendiente');
         localStorage.removeItem(sesion.claveCarrito);
-        mostrarAlertaCompra(`¡Pedido #${orderData._id.slice(-6)} y pago (${paymentData.pago.transaccionId}) registrados exitosamente en MongoDB!`, 'success');
+        mostrarAlertaCompra(`¡Pedido #${String(pedidoPendienteId).slice(-6)} y pago (${paymentData.pago.transaccionId}) registrados exitosamente en MongoDB!`, 'success');
 
         setTimeout(() => {
           window.location.href = 'Usuario.html';
