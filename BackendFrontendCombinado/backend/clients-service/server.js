@@ -129,10 +129,16 @@ app.put('/clients/:id', async (req, res) => {
       return res.status(403).json({ error: '403 Forbidden: No puedes modificar datos de otro cliente.' });
     }
 
-    if (req.body.pass) req.body.pass = hashPassword(req.body.pass);
+    const permitidos = ['nombre', 'apellido', 'telefono', 'direcciones'];
+    const cambios = {};
+    for (const campo of permitidos) {
+      if (req.body[campo] !== undefined) cambios[campo] = req.body[campo];
+    }
+    if (req.body.pass) cambios.pass = hashPassword(req.body.pass);
+
     const clienteActualizado = await Usuario.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      cambios,
       { new: true, runValidators: true }
     ).select('-pass');
     if (!clienteActualizado) {
