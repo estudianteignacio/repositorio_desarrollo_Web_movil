@@ -1,6 +1,7 @@
 const express = require('express');
 const { ApolloServer } = require('@apollo/server');
 const { expressMiddleware } = require('@apollo/server/express4');
+const { GraphQLError } = require('graphql');
 const cors = require('cors');
 
 let cargarSecretosDesdeVault = async () => ({});
@@ -44,16 +45,20 @@ const buildForwardHeaders = (context = {}) => {
 };
 
 const fetchServicio = async (url, context = {}) => {
-  const corrId = context.corrId || 'SIN-CORR';
+  let res;
   try {
-    const res = await fetch(url, { headers: buildForwardHeaders(context) });
-    if (!res.ok) return [];
-    const data = await res.json().catch(() => []);
-    return Array.isArray(data) ? data : [];
-  } catch (error) {
-    console.error(`[GraphQL Gateway] [${corrId}] Error consultando ${url}:`, error.message);
-    return [];
+    res = await fetch(url, { headers: buildForwardHeaders(context) });
+  } catch (e) {
+    throw new GraphQLError('Servicio no disponible', {
+      extensions: { code: 'SERVICE_UNAVAILABLE', url }
+    });
   }
+  if (!res.ok) {
+    throw new GraphQLError(`Servicio respondió ${res.status}`, {
+      extensions: { code: 'UPSTREAM_ERROR', status: res.status }
+    });
+  }
+  return res.json();
 };
 
 const typeDefs = `#graphql
