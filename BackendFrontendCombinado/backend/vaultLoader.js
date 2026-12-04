@@ -1,6 +1,11 @@
 async function cargarSecretosDesdeVault() {
   const vaultAddr = process.env.VAULT_ADDR || 'http://127.0.0.1:8200';
-  const vaultToken = process.env.VAULT_TOKEN || 'root_token_unab';
+  const vaultToken = process.env.VAULT_TOKEN;
+
+  if (!vaultToken) {
+    console.error('[Vault Error] La variable de entorno VAULT_TOKEN no está definida.');
+    process.exit(1);
+  }
 
   try {
     const res = await fetch(`${vaultAddr}/v1/secret/data/pasteleria`, {
