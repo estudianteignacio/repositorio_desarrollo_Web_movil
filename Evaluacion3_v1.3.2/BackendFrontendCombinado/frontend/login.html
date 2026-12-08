@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso y Registro - PASTELERÍA DULCE TENTACIÓN</title>
+  <link rel="shortcut icon" href="img/faviconpasteleria.ico" type="image/x-icon" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --pink-1: #FBB8C5;
+      --pink-2: #F897AA;
+      --pink-3: #F57A92;
+      --pink-4: #F1607D;
+      --pink-5: #EC4868;
+      --yellow-1: #FFE2BA;
+      --yellow-2: #FFD59B;
+      --yellow-3: #FFC97F;
+      --yellow-4: #FFBE66;
+      --yellow-5: #FEB44E;
+      --purple-1: #D4B1ED;
+      --purple-2: #BD8DDE;
+      --purple-3: #A76DCE;
+      --purple-4: #9152BC;
+      --purple-5: #7D3BAA;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #FFF9FA;
+      color: #333333;
+    }
+
+    .brand-title {
+      font-family: 'Pacifico', cursive;
+      color: var(--pink-5);
+      font-size: 1.8rem;
+      line-height: 1.1;
+    }
+
+    .brand-subtitle {
+      font-size: 0.82rem;
+      color: var(--purple-5);
+      font-weight: 600;
+    }
+
+    .header-border {
+      border-bottom: 3px solid var(--purple-1);
+    }
+
+    .nav-btn {
+      background-color: var(--yellow-1);
+      color: var(--purple-5) !important;
+      border: 2px solid var(--yellow-4);
+      border-radius: 12px;
+      font-weight: 700;
+      padding: 6px 16px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--yellow-3);
+      color: var(--purple-5);
+      transform: translateY(-2px);
+    }
+
+    .top-icon-btn {
+      border: 2px solid var(--purple-3);
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: var(--purple-5);
+      background-color: #FFFFFF;
+      position: relative;
+      text-decoration: none;
+      transition: background-color 0.2s;
+    }
+
+    .top-icon-btn:hover {
+      background-color: var(--pink-1);
+      color: var(--purple-5);
+    }
+
+    .hero-container {
+      background-color: white;
+      border: 3px solid var(--purple-2);
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(125, 59, 170, 0.08);
+      padding: 2rem;
+      max-width: 560px;
+      margin: 2rem auto;
+    }
+
+    .page-title {
+      font-family: 'Pacifico', cursive;
+      color: var(--purple-5);
+      font-size: 2rem;
+    }
+
+    .btn-custom {
+      background-color: var(--pink-4);
+      color: white;
+      font-weight: 700;
+      border-radius: 10px;
+      border: none;
+      padding: 10px 20px;
+    }
+
+    .btn-custom:hover {
+      background-color: var(--pink-5);
+      color: white;
+    }
+
+    .nav-pills .nav-link {
+      color: var(--purple-5);
+      font-weight: 700;
+      border: 2px solid var(--purple-2);
+      border-radius: 12px;
+    }
+
+    .nav-pills .nav-link.active {
+      background-color: var(--purple-4);
+      color: white;
+      border-color: var(--purple-5);
+    }
+
+    footer {
+      background-color: var(--purple-5);
+      color: white;
+      border-top: 5px solid var(--yellow-4);
+      margin-top: 3rem;
+      padding: 2rem 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="bg-white header-border sticky-top py-2">
+    <div class="container-fluid px-4">
+      <div class="row align-items-center gy-2">
+        <div class="col-lg-4 col-md-5 col-12">
+          <a href="Inicio.html" class="text-decoration-none">
+            <h1 class="brand-title mb-0">Pastelería Dulce Tentación</h1>
+            <span class="brand-subtitle">TORTAS PERSONALIZADAS Y PASTELES</span>
+          </a>
+        </div>
+        <div class="col-lg-8 col-md-7 col-12">
+          <div class="d-flex flex-wrap align-items-center justify-content-md-end justify-content-between gap-2">
+            <a href="Inicio.html" class="btn nav-btn">Inicio</a>
+            <a href="productos.html" class="btn nav-btn">Productos</a>
+            <a href="Nosotros.html" class="btn nav-btn">Nosotros</a>
+            <div class="d-flex align-items-center gap-2 ms-lg-2">
+              <a href="login.html" class="top-icon-btn" title="Perfil/Cuenta">
+                <i class="fas fa-user"></i>
+              </a>
+              <a href="carrito.html" class="top-icon-btn" title="Carrito">
+                <i class="fas fa-shopping-basket"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container my-4">
+    <section class="hero-container">
+      <ul class="nav nav-pills nav-justified gap-2 mb-4" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-login" type="button">Iniciar Sesión</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-register" type="button">Crear Cuenta</button>
+        </li>
+      </ul>
+
+      <div id="alerta-auth" class="alert d-none" role="alert"></div>
+
+      <div class="tab-content">
+        <!-- LOGIN -->
+        <div class="tab-pane fade show active" id="tab-login">
+          <h4 class="page-title text-center mb-3">Bienvenido de vuelta</h4>
+          <form onsubmit="iniciarSesion(event)">
+            <div class="mb-3">
+              <label for="login-email" class="form-label fw-bold">Correo Electrónico:</label>
+              <input type="email" class="form-control border-2" id="login-email" placeholder="cliente@pasteleria.cl" required style="border-color: var(--purple-2);">
+            </div>
+            <div class="mb-3">
+              <label for="login-pass" class="form-label fw-bold">Contraseña:</label>
+              <input type="password" class="form-control border-2" id="login-pass" placeholder="••••••••" required style="border-color: var(--purple-2);">
+            </div>
+            <button type="submit" class="btn btn-custom w-100 fs-5">
+              <i class="fas fa-sign-in-alt me-2"></i>Ingresar
+            </button>
+          </form>
+        </div>
+
+        <!-- REGISTRO -->
+        <div class="tab-pane fade" id="tab-register">
+          <h4 class="page-title text-center mb-3">Registro de Cliente</h4>
+          <form onsubmit="registrarUsuario(event)">
+            <div class="row g-2 mb-2">
+              <div class="col-md-6">
+                <label class="form-label fw-bold">Nombre:</label>
+                <input type="text" class="form-control border-2" id="reg-nombre" required style="border-color: var(--purple-2);">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold">Apellido:</label>
+                <input type="text" class="form-control border-2" id="reg-apellido" required style="border-color: var(--purple-2);">
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-bold">Correo Electrónico:</label>
+              <input type="email" class="form-control border-2" id="reg-correo" required style="border-color: var(--purple-2);">
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-bold">Teléfono:</label>
+              <input type="tel" class="form-control border-2" id="reg-telefono" placeholder="+56 9 1234 5678" style="border-color: var(--purple-2);">
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-bold">Dirección Principal:</label>
+              <input type="text" class="form-control border-2" id="reg-direccion" placeholder="Av. Siempre Viva 742" style="border-color: var(--purple-2);">
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Contraseña:</label>
+              <input type="password" class="form-control border-2" id="reg-pass" required style="border-color: var(--purple-2);">
+            </div>
+            <button type="submit" class="btn btn-custom w-100 fs-5">
+              <i class="fas fa-user-plus me-2"></i>Registrarme
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="row gy-3 align-items-center">
+        <div class="col-md-4 col-12 text-center text-md-start">
+          <span class="fw-bold">Copyright 2026</span>
+          <p class="small text-white-50 mb-0">Pastelería Dulce Tentación S.A.</p>
+        </div>
+        <div class="col-md-4 col-12 text-center">
+          <div><strong>Teléfono:</strong> +56 9 1234 5678</div>
+          <div><strong>Local:</strong> Av. Avenida #123</div>
+        </div>
+        <div class="col-md-4 col-12 text-center text-md-end">
+          <div class="d-inline-block text-start p-2 rounded" style="background-color: rgba(255,255,255,0.1); border: 1px solid var(--purple-2);">
+            <div class="small"><strong>Horario de Atención:</strong></div>
+            <div class="small">Lun - Sáb: 09:00 - 20:00 hrs</div>
+            <div class="small">Dom: 10:00 - 15:00 hrs</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    const API_GATEWAY_URL = 'http://localhost:8090/api/v1';
+
+    function leerUsuarioSeguro() {
+      try {
+        return JSON.parse(localStorage.getItem('usuarioActivo') || 'null');
+      } catch (_) {
+        localStorage.removeItem('usuarioActivo');
+        return null;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('jwtToken');
+      const usuario = leerUsuarioSeguro();
+      if (token && usuario && (usuario.id || usuario.correo || usuario.email)) {
+        const rol = String(usuario.rol || usuario.role || '').toUpperCase();
+        window.location.href = rol === 'ADMIN' ? 'admin.html' : 'Usuario.html';
+      }
+    });
+
+    function mostrarAlerta(mensaje, tipo = 'danger') {
+      const alerta = document.getElementById('alerta-auth');
+      alerta.className = `alert alert-${tipo}`;
+      alerta.innerText = mensaje;
+      alerta.classList.remove('d-none');
+    }
+
+    async function parsearRespuestaSegura(response) {
+      const texto = await response.text();
+      try {
+        return texto ? JSON.parse(texto) : {};
+      } catch (_) {
+        return { error: texto || `Error HTTP ${response.status}` };
+      }
+    }
+
+    async function iniciarSesion(event) {
+      event.preventDefault();
+      const correo = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-pass').value;
+
+      try {
+        const response = await fetch(`${API_GATEWAY_URL}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ correo, email: correo, pass, password: pass })
+        });
+
+        const data = await parsearRespuestaSegura(response);
+        if (!response.ok) {
+          mostrarAlerta(data.error || data.message || `Error al iniciar sesión (${response.status})`, 'danger');
+          return;
+        }
+
+        const token = data.token || data.accessToken || data.jwt || '';
+        const usuarioRaw = data.usuario || data.user || data.cliente || {
+          id: data.id,
+          correo: data.correo || data.email || correo,
+          rol: data.rol || data.role || 'CLIENTE'
+        };
+
+        if (!token) {
+          mostrarAlerta('El servidor respondió sin token de sesión.', 'danger');
+          return;
+        }
+
+        const rolNormalizado = String(usuarioRaw.rol || usuarioRaw.role || 'CLIENTE').toUpperCase();
+        const usuarioGuardar = { ...usuarioRaw, rol: rolNormalizado };
+
+        localStorage.setItem('jwtToken', token);
+        localStorage.setItem('usuarioActivo', JSON.stringify(usuarioGuardar));
+
+        const destino = rolNormalizado === 'ADMIN' ? 'admin.html' : 'Usuario.html';
+        mostrarAlerta('¡Sesión iniciada correctamente! Redirigiendo...', 'success');
+
+        setTimeout(() => {
+          window.location.href = destino;
+        }, 800);
+      } catch (error) {
+        console.error('Error en iniciarSesion:', error);
+        mostrarAlerta(`Error al procesar inicio de sesión: ${error.message}`, 'danger');
+      }
+    }
+
+    async function registrarUsuario(event) {
+      event.preventDefault();
+      const nombre = document.getElementById('reg-nombre').value.trim();
+      const apellido = document.getElementById('reg-apellido').value.trim();
+      const correo = document.getElementById('reg-correo').value.trim();
+      const telefono = document.getElementById('reg-telefono').value.trim();
+      const direccion = document.getElementById('reg-direccion').value.trim();
+      const pass = document.getElementById('reg-pass').value;
+
+      const payload = {
+        nombre,
+        apellido,
+        correo,
+        email: correo,
+        telefono,
+        direccion,
+        pass,
+        password: pass
+      };
+
+      try {
+        const response = await fetch(`${API_GATEWAY_URL}/clients/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await parsearRespuestaSegura(response);
+        if (!response.ok) {
+          mostrarAlerta(data.error || data.message || `Error al registrar cliente (${response.status})`, 'danger');
+          return;
+        }
+
+        mostrarAlerta('¡Cuenta creada! Ahora inicia sesión con tus credenciales.', 'success');
+        document.getElementById('login-email').value = correo;
+        document.querySelector('[data-bs-target="#tab-login"]').click();
+      } catch (error) {
+        console.error('Error en registrarUsuario:', error);
+        mostrarAlerta(`Error de conexión con el API Gateway: ${error.message}`, 'danger');
+      }
+    }
+  </script>
+</body>
+</html>

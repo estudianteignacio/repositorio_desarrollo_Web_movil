@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrador - PASTELERÍA DULCE TENTACIÓN</title>
+  <link rel="shortcut icon" href="img/faviconpasteleria.ico" type="image/x-icon" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --pink-1: #FBB8C5;
+      --pink-2: #F897AA;
+      --pink-4: #F1607D;
+      --pink-5: #EC4868;
+      --yellow-1: #FFE2BA;
+      --yellow-3: #FFC97F;
+      --yellow-4: #FFBE66;
+      --purple-1: #D4B1ED;
+      --purple-2: #BD8DDE;
+      --purple-3: #A76DCE;
+      --purple-4: #9152BC;
+      --purple-5: #7D3BAA;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #FFF9FA;
+      color: #333333;
+    }
+
+    .brand-title {
+      font-family: 'Pacifico', cursive;
+      color: var(--pink-5);
+      font-size: 1.8rem;
+      line-height: 1.1;
+    }
+
+    .brand-subtitle {
+      font-size: 0.82rem;
+      color: var(--purple-5);
+      font-weight: 600;
+    }
+
+    .header-border {
+      border-bottom: 3px solid var(--purple-1);
+    }
+
+    .nav-btn {
+      background-color: var(--yellow-1);
+      color: var(--purple-5) !important;
+      border: 2px solid var(--yellow-4);
+      border-radius: 12px;
+      font-weight: 700;
+      padding: 6px 16px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--yellow-3);
+      transform: translateY(-2px);
+    }
+
+    .page-title {
+      font-family: 'Pacifico', cursive;
+      color: var(--purple-5);
+      font-size: 2.2rem;
+    }
+
+    .admin-card {
+      border: 3px solid var(--purple-2);
+      border-radius: 20px;
+      background-color: white;
+      padding: 2rem;
+      box-shadow: 0 8px 20px rgba(125, 59, 170, 0.08);
+    }
+
+    .btn-custom {
+      background-color: var(--pink-4);
+      color: white;
+      font-weight: 700;
+      border-radius: 10px;
+      border: none;
+      padding: 10px 20px;
+    }
+
+    .btn-custom:hover {
+      background-color: var(--pink-5);
+      color: white;
+    }
+
+    footer {
+      background-color: var(--purple-5);
+      color: white;
+      border-top: 5px solid var(--yellow-4);
+      margin-top: 3rem;
+      padding: 2rem 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="bg-white header-border sticky-top py-2">
+    <div class="container-fluid px-4">
+      <div class="row align-items-center gy-2">
+        <div class="col-lg-5 col-md-6 col-12">
+          <a href="Inicio.html" class="text-decoration-none">
+            <h1 class="brand-title mb-0">Pastelería Dulce Tentación</h1>
+            <span class="brand-subtitle">PANEL DE ADMINISTRACIÓN DE INVENTARIO</span>
+          </a>
+        </div>
+        <div class="col-lg-7 col-md-6 col-12">
+          <div class="d-flex flex-wrap align-items-center justify-content-md-end justify-content-between gap-2">
+            <a href="Inicio.html" class="btn nav-btn">Inicio</a>
+            <a href="productos.html" class="btn nav-btn">Ver Catálogo</a>
+            <a href="Usuario.html" class="btn nav-btn">Mi Perfil</a>
+            <button type="button" class="btn btn-outline-danger fw-bold rounded-3" onclick="cerrarSesion()">
+              <i class="fas fa-sign-out-alt me-1"></i>Cerrar Sesión
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container my-5">
+    <div class="admin-card">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="page-title mb-0">Gestión de Productos</h2>
+          <p class="text-muted mb-0" id="info-admin">Verificando credenciales de administrador...</p>
+        </div>
+        <button class="btn btn-custom" onclick="abrirModalCrear()">
+          <i class="fas fa-plus me-2"></i>Nuevo Producto
+        </button>
+      </div>
+
+      <div id="alerta-admin" class="alert d-none" role="alert"></div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead style="background-color: var(--yellow-1); color: var(--purple-5);">
+            <tr>
+              <th>Imagen</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Porciones</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-productos-admin">
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4">Cargando inventario desde Inventory Service...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Crear / Editar Producto -->
+  <div class="modal fade" id="modalProducto" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-3" style="border-color: var(--purple-2); border-radius: 18px;">
+        <div class="modal-header text-white" style="background-color: var(--purple-4); border-top-left-radius: 15px; border-top-right-radius: 15px;">
+          <h5 class="modal-title fw-bold" id="modalProductoTitulo">Agregar Producto</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="form-producto" onsubmit="guardarProducto(event)">
+          <div class="modal-body p-4">
+            <input type="hidden" id="prod-id">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-bold">Nombre del Producto:</label>
+                <input type="text" class="form-control border-2" id="prod-nombre" required style="border-color: var(--purple-2);">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-bold">Categoría:</label>
+                <select class="form-select border-2" id="prod-categoria" required style="border-color: var(--purple-2);">
+                  <option value="frias">Tortas Frías (frias)</option>
+                  <option value="personalizadas">Personalizadas (personalizadas)</option>
+                  <option value="cheesecakes">Cheesecakes (cheesecakes)</option>
+                  <option value="mas">Brownies & Más (mas)</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-bold">Etiqueta Visual:</label>
+                <input type="text" class="form-control border-2" id="prod-etiqueta" placeholder="Ej: Torta Fría" required style="border-color: var(--purple-2);">
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label fw-bold">Precio ($ CLP):</label>
+                <input type="number" class="form-control border-2" id="prod-precio" min="1" required style="border-color: var(--purple-2);">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold">Stock Disponible:</label>
+                <input type="number" class="form-control border-2" id="prod-stock" min="0" required style="border-color: var(--purple-2);">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold">Rendimiento / Porciones:</label>
+                <input type="text" class="form-control border-2" id="prod-porciones" placeholder="Ej: 15 porciones" required style="border-color: var(--purple-2);">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-bold">Ruta o URL de Imagen:</label>
+                <input type="text" class="form-control border-2" id="prod-imagen" placeholder="Ej: img/torta_chocolate.jpg" required style="border-color: var(--purple-2);">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-bold">Descripción Corta (Tarjeta):</label>
+                <input type="text" class="form-control border-2" id="prod-desc-corta" required style="border-color: var(--purple-2);">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-bold">Descripción Larga (Modal Detalle):</label>
+                <textarea class="form-control border-2" id="prod-desc-larga" rows="2" required style="border-color: var(--purple-2);"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer justify-content-between" style="border-top: 1px solid var(--purple-1);">
+            <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-custom"><i class="fas fa-save me-1"></i>Guardar en MongoDB</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container text-center">
+      <span class="fw-bold">Copyright 2026 - Pastelería Dulce Tentación S.A.</span>
+      <p class="small text-white-50 mb-0">Módulo de Administración Protegido por API Gateway + JWT (Rol ADMIN)</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    const API_GATEWAY_URL = 'http://localhost:8090/api/v1';
+    let productosCache = [];
+    let modalInstancia = null;
+
+    function verificarAdmin() {
+      const token = localStorage.getItem('jwtToken');
+      const usuario = JSON.parse(localStorage.getItem('usuarioActivo') || 'null');
+
+      if (!token || !usuario) {
+        window.location.href = 'login.html';
+        return null;
+      }
+
+      if (usuario.rol !== 'ADMIN') {
+        alert('Acceso denegado: Se requieren permisos de Administrador.');
+        window.location.href = 'Usuario.html';
+        return null;
+      }
+
+      document.getElementById('info-admin').innerText = `Administrador conectado: ${usuario.nombre} (${usuario.correo})`;
+      return { token, usuario };
+    }
+
+    function mostrarAlerta(mensaje, tipo = 'success') {
+      const alerta = document.getElementById('alerta-admin');
+      alerta.className = `alert alert-${tipo}`;
+      alerta.innerText = mensaje;
+      alerta.classList.remove('d-none');
+      setTimeout(() => alerta.classList.add('d-none'), 4000);
+    }
+
+    async function cargarProductos() {
+      const tbody = document.getElementById('tabla-productos-admin');
+      try {
+        const res = await fetch(`${API_GATEWAY_URL}/products`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        productosCache = await res.json();
+
+        if (productosCache.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No hay productos registrados.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = productosCache.map(p => `
+          <tr>
+            <td>
+              <img src="${p.imagen}" onerror="this.src='https://via.placeholder.com/60'" alt="${p.nombre}" style="width: 55px; height: 55px; object-fit: cover; border-radius: 10px; border: 1px solid var(--purple-2);">
+            </td>
+            <td class="fw-bold" style="color: var(--purple-5);">${p.nombre}</td>
+            <td><span class="badge" style="background-color: var(--yellow-4); color: #5a2775;">${p.etiqueta || p.categoria}</span></td>
+            <td class="fw-bold text-danger">$${Number(p.precio).toLocaleString('es-CL')}</td>
+            <td>
+              <span class="badge ${p.stock > 5 ? 'bg-success' : 'bg-warning text-dark'}">${p.stock} un.</span>
+            </td>
+            <td class="small text-muted">${p.porciones || '-'}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-primary me-1" onclick="abrirModalEditar('${p._id}')" title="Editar">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" onclick="eliminarProducto('${p._id}', '${p.nombre}')" title="Eliminar">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">Error cargando productos: ${error.message}</td></tr>`;
+      }
+    }
+
+    function abrirModalCrear() {
+      document.getElementById('form-producto').reset();
+      document.getElementById('prod-id').value = '';
+      document.getElementById('modalProductoTitulo').innerText = 'Agregar Nuevo Producto';
+      modalInstancia.show();
+    }
+
+    function abrirModalEditar(id) {
+      const p = productosCache.find(item => item._id === id);
+      if (!p) return;
+
+      document.getElementById('prod-id').value = p._id;
+      document.getElementById('prod-nombre').value = p.nombre || '';
+      document.getElementById('prod-categoria').value = p.categoria || 'frias';
+      document.getElementById('prod-etiqueta').value = p.etiqueta || '';
+      document.getElementById('prod-precio').value = p.precio || 0;
+      document.getElementById('prod-stock').value = p.stock ?? 0;
+      document.getElementById('prod-porciones').value = p.porciones || '';
+      document.getElementById('prod-imagen').value = p.imagen || '';
+      document.getElementById('prod-desc-corta').value = p.descripcionCorta || '';
+      document.getElementById('prod-desc-larga').value = p.descripcionLarga || '';
+
+      document.getElementById('modalProductoTitulo').innerText = `Editar: ${p.nombre}`;
+      modalInstancia.show();
+    }
+
+    async function guardarProducto(event) {
+      event.preventDefault();
+      const sesion = verificarAdmin();
+      if (!sesion) return;
+
+      const id = document.getElementById('prod-id').value;
+      const payload = {
+        nombre: document.getElementById('prod-nombre').value.trim(),
+        categoria: document.getElementById('prod-categoria').value,
+        etiqueta: document.getElementById('prod-etiqueta').value.trim(),
+        precio: Number(document.getElementById('prod-precio').value),
+        stock: Number(document.getElementById('prod-stock').value),
+        porciones: document.getElementById('prod-porciones').value.trim(),
+        imagen: document.getElementById('prod-imagen').value.trim(),
+        descripcionCorta: document.getElementById('prod-desc-corta').value.trim(),
+        descripcionLarga: document.getElementById('prod-desc-larga').value.trim(),
+        activo: true
+      };
+
+      const url = id ? `${API_GATEWAY_URL}/products/${id}` : `${API_GATEWAY_URL}/products`;
+      const method = id ? 'PUT' : 'POST';
+
+      try {
+        const res = await apiFetch(url, {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${sesion.token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `Error HTTP ${res.status}`);
+
+        modalInstancia.hide();
+        mostrarAlerta(id ? 'Producto actualizado correctamente en MongoDB.' : 'Producto creado exitosamente en MongoDB.');
+        cargarProductos();
+      } catch (error) {
+        alert('Error guardando producto: ' + error.message);
+      }
+    }
+
+    async function eliminarProducto(id, nombre) {
+      const sesion = verificarAdmin();
+      if (!sesion) return;
+
+      if (!confirm(`¿Estás seguro de eliminar "${nombre}" del catálogo?`)) return;
+
+      try {
+        const res = await apiFetch(`${API_GATEWAY_URL}/products/${id}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${sesion.token}`
+          }
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `Error HTTP ${res.status}`);
+
+        mostrarAlerta(`Producto "${nombre}" eliminado correctamente.`, 'warning');
+        cargarProductos();
+      } catch (error) {
+        alert('Error eliminando producto: ' + error.message);
+      }
+    }
+
+    function cerrarSesion() {
+      if (!confirm('¿Deseas cerrar sesión?')) return;
+      localStorage.removeItem('jwtToken');
+      localStorage.removeItem('usuarioActivo');
+      window.location.href = 'login.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!verificarAdmin()) return;
+      modalInstancia = new bootstrap.Modal(document.getElementById('modalProducto'));
+      cargarProductos();
+    });
+  </script>
+</body>
+</html>
