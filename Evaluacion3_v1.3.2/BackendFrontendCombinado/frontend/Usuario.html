@@ -496,11 +496,45 @@
       }
     }
 
+    // v1.3.3 (INC-22): el resumen GraphQL se carga aunque falle /orders.
+    async function cargarResumenGraphql(sesion, textoGql) {
+      // Consulta agregada real vía GraphQL Gateway
+      try {
+        const gqlRes = await apiFetch(`${API_GATEWAY_URL}/graphql`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${sesion.token}`
+          },
+          body: JSON.stringify({
+            query: `{ obtenerProductos { _id nombre stock } obtenerOrdenes { _id clienteEmail total estado } }`
+          })
+        });
+        const gqlData = await gqlRes.json();
+        if (gqlData.errors && gqlData.errors.length) {
+          textoGql.innerText = 'Resumen parcial no disponible: uno de los servicios no respondió.';
+        } else if (gqlData.data && gqlData.data.obtenerOrdenes) {
+          // v1.3.3 (INC-21): los pedidos cancelados no se cuentan ni se suman
+          const misOrdenesGql = gqlData.data.obtenerOrdenes.filter(o => o.estado !== 'Cancelado');
+          const totalHistorico = misOrdenesGql.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+          const totalProductosCatalogo = (gqlData.data.obtenerProductos || []).length;
+          textoGql.innerHTML = `<strong>Resumen Agregado:</strong> ${misOrdenesGql.length} pedidos verificados | Total histórico: <strong>$${totalHistorico.toLocaleString('es-CL')}</strong> | Catálogo activo: ${totalProductosCatalogo} variedades.`;
+        } else {
+          textoGql.innerText = 'Resumen no disponible temporalmente (degradación controlada).';
+        }
+      } catch (gqlErr) {
+        textoGql.innerText = 'Resumen no disponible temporalmente (servicio GraphQL apagado).';
+      }
+    }
+
     async function cargarPedidosUsuario() {
       const sesion = obtenerSesionActiva();
       if (!sesion) return;
       const tbody = document.getElementById('tabla-pedidos-body');
       const textoGql = document.getElementById('texto-graphql');
+
+      // v1.3.3 (INC-22): el resumen va primero y no depende de que /orders responda
+      await cargarResumenGraphql(sesion, textoGql);
 
       try {
         const res = await apiFetch(`${API_GATEWAY_URL}/orders?clienteEmail=${encodeURIComponent(sesion.usuario.correo)}`, {
@@ -510,33 +544,6 @@
         });
         const pedidos = await res.json();
         if (!res.ok) throw new Error(pedidos.error || 'Error cargando pedidos');
-
-        // Consulta agregada real vía GraphQL Gateway
-        try {
-          const gqlRes = await apiFetch(`${API_GATEWAY_URL}/graphql`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${sesion.token}`
-            },
-            body: JSON.stringify({
-              query: `{ obtenerProductos { _id nombre stock } obtenerOrdenes { _id clienteEmail total estado } }`
-            })
-          });
-          const gqlData = await gqlRes.json();
-          if (gqlData.errors && gqlData.errors.length) {
-            textoGql.innerText = 'Resumen parcial no disponible: uno de los servicios no respondió.';
-          } else if (gqlData.data && gqlData.data.obtenerOrdenes) {
-            const misOrdenesGql = gqlData.data.obtenerOrdenes;
-            const totalHistorico = misOrdenesGql.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
-            const totalProductosCatalogo = (gqlData.data.obtenerProductos || []).length;
-            textoGql.innerHTML = `<strong>Resumen Agregado:</strong> ${misOrdenesGql.length} pedidos verificados | Total histórico: <strong>$${totalHistorico.toLocaleString('es-CL')}</strong> | Catálogo activo: ${totalProductosCatalogo} variedades.`;
-          } else {
-            textoGql.innerText = 'Resumen no disponible temporalmente (degradación controlada).';
-          }
-        } catch (gqlErr) {
-          textoGql.innerText = 'Resumen no disponible temporalmente (servicio GraphQL apagado).';
-        }
 
         if (pedidos.length === 0) {
           tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Aún no tienes pedidos registrados.</td></tr>';
